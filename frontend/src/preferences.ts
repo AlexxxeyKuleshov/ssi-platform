@@ -13,6 +13,7 @@ export const defaults = {
 };
 export type Prefs = typeof defaults;
 export function load(): Prefs {
+  if (typeof window === "undefined") return defaults;
   try {
     return {
       ...defaults,
@@ -30,7 +31,7 @@ export function apply(p: Prefs) {
   root.lang = p.lang;
   document.title =
     p.lang === "ru"
-      ? "SSI Platform — облачная инфраструктура"
+      ? "SSI Platform — мультиоблачная платформа самообслуживания"
       : "SSI Platform — Cloud infrastructure";
 }
 export const en = load().lang === "en";

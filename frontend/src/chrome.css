@@ -697,3 +697,4 @@ footer > .wrap .copyright {
     font-size: 11px;
   }
 }
+html:not([data-theme]) * { transition: none !important; }

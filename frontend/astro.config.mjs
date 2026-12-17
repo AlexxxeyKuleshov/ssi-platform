@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 export default defineConfig({
-  build: { format: "file" },
+  site: "https://ssi-platform-vert.vercel.app",
+  build: { format: "file", inlineStylesheets: "always" },
   devToolbar: { enabled: false },
 });

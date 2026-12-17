@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ssi-platform-vert.vercel.app/sitemap.xml
