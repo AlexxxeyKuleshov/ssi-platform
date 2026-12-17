@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/manrope";
+const {title,english}=Astro.props
+---
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} · SSI Platform</title>
+<script is:inline>
+try {
+ const p=JSON.parse(localStorage.getItem('ssi.preferences')||'{}');
+ document.documentElement.lang=p.lang==='en'?'en':'ru';
+ document.documentElement.dataset.theme=p.dark?'dark':'light'
+} catch {}
+</script>
+</head>
+<body>
+<main>
+<a href="./index.html">← SSI Platform</a>
+<section lang="ru"><small>Учебная версия · Черновик</small><h1>{title}</h1><slot/></section>
+<section lang="en"><small>Educational demo · Draft</small><h1>{english}</h1><slot name="en"/></section>
+<a href="https://github.com/AlexxxeyKuleshov/ssi-platform/issues">GitHub Issues ↗</a>
+</main>
+</body>
+</html>
+<style>
+html{font:500 17px/1.7 "Manrope Variable",sans-serif;background:#f6f9ff;color:#10203a}
+html[data-theme=dark]{background:#141517;color:#f5f6fa;color-scheme:dark}
+main{width:min(90%,740px);margin:5vw auto}
+a,small{font-weight:750;color:#0967eb}
+html[data-theme=dark] :is(a,small){color:#9fcaff}
+section{margin:54px 0}
+h1{font-size:clamp(28px,5vw,50px);letter-spacing:-.05em;line-height:1.15;overflow-wrap:anywhere}
+html[lang=ru] section[lang=en],html[lang=en] section[lang=ru]{display:none}
+</style>
