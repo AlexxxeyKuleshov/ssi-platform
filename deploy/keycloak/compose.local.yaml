@@ -1,0 +1,7 @@
+services:
+  keycloak:
+    ports: !reset []
+    network_mode: host
+    volumes:
+      - ./theme:/opt/keycloak/themes/ssi:ro
+    command: start-dev --http-host=127.0.0.1 --http-port=${SSI_PORT:-18080} --import-realm --spi-theme--default=ssi

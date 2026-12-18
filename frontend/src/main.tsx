@@ -1,3 +1,5 @@
+import { identity } from "./auth";
+import { Login } from "./Login";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { Landing } from "./Landing";
@@ -21,6 +23,7 @@ function App({ ready }: { ready: () => void }) {
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, [ready]);
+  if (hash.startsWith("#console") && !identity) return <Login />;
   return hash.startsWith("#console") ? (
     <Suspense fallback={<p role="status">{en ? "Loading…" : "Загрузка…"}</p>}>
       <Console route={hash.split("/").slice(1)} />
@@ -34,6 +37,7 @@ export function mount(root: HTMLElement, ready: () => void) {
   const prefs = load();
   // Static HTML uses the default Russian profile. Render saved profiles separately.
   if (
+    identity ||
     en ||
     prefs.name !== "Алексей" ||
     prefs.dark ||

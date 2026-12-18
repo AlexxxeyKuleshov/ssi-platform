@@ -1,3 +1,4 @@
+import { initialize, returning } from "./auth";
 import { apply, load } from "./preferences";
 
 const prefs = load();
@@ -12,6 +13,7 @@ async function start() {
   if (starting) return;
   starting = true;
   try {
+    await initialize();
     const { mount } = await import("./main");
     mount(root, () => {
       root.removeEventListener("click", handleClick, true);
@@ -40,5 +42,11 @@ function route() {
 }
 root.addEventListener("click", handleClick, true);
 window.addEventListener("hashchange", route);
-if (prefs.lang === "en" || prefs.dark || prefs.name !== "Алексей") void start();
+if (
+  returning() ||
+  prefs.lang === "en" ||
+  prefs.dark ||
+  prefs.name !== "Алексей"
+)
+  void start();
 else route();

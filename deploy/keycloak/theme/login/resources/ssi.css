@@ -1,0 +1,23 @@
+html.login-pf, .login-pf body {
+  background: #f5f9ff url(sky.svg) center bottom / 100% auto no-repeat fixed;
+  font-family: system-ui,sans-serif;
+  color:#182744;
+}
+.login-pf body { min-height:100vh; background-color:transparent; }
+.login-pf-page {padding:clamp(74px,10vw,130px) 14px 40px}
+#kc-header {margin:0 auto 18px}
+#kc-header-wrapper {color:#185eed;font:bold 30px system-ui;letter-spacing:-1px;text-transform:none;text-align:center;padding:0}
+.login-pf-page .card-pf {background:white;color:#182744;max-width:440px;padding:26px 30px;border:1px solid #d5e0ef;border-radius:12px;box-shadow:0 12px 40px #173a7012}
+#kc-page-title {font:600 23px system-ui;text-align:center}
+.login-pf-page .form-control,.login-pf-page .pf-c-form-control {background:white;color:#182744;border:1px solid #bac9df;border-radius:6px;min-height:44px}
+.login-pf-page .btn-primary,.login-pf-page .pf-c-button.pf-m-primary,.ssi-sandbox a {background:#155eef;color:white;border:0;border-radius:6px;padding:13px;font:600 15px system-ui;display:block;text-decoration:none}
+.ssi-sandbox {text-align:center;color:#50617b;font-size:13px;margin-bottom:20px}
+.ssi-sandbox a {margin-bottom:8px}
+.ssi-sandbox a:hover,.login-pf-page .btn-primary:hover {background:#104bc0}
+.ssi-ribbon {position:absolute;inset:0 0 auto;overflow:hidden;white-space:pre;font:bold clamp(52px,8vw,106px)/1.1 Arial;letter-spacing:-.06em;color:transparent;pointer-events:none}
+.ssi-ribbon:before {content:"SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  SSI  ";display:inline-block;background:repeating-linear-gradient(105deg,#899aff,#ffb4be 1.5em,#ffdaae 2em,#899aff 3em);background-clip:text;animation:slide 60s linear infinite}
+.ssi-ribbon+.ssi-ribbon:before {animation-delay:-60s;animation-name:slide2}
+@keyframes slide {from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes slide2 {from{transform:translateX(0)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.ssi-ribbon:before{animation:none}}
+@media(max-width:500px){.login-pf-page .card-pf{padding:18px}}

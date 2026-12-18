@@ -89,7 +89,7 @@ function Node({ x, y, type }: { x: number; y: number; type: number }) {
     </g>
   );
 }
-export function Sky() {
+export function Sky({ login = false }: { login?: boolean } = {}) {
   return (
     <svg
       className="sky"
@@ -150,66 +150,75 @@ export function Sky() {
           <CloudBank x={167} y={272} s={1.4} />
         </g>
       ))}
-      <Node x={440} y={222} type={0} />
-      <Node x={1000} y={222} type={1} />
-      <ellipse
-        cx="720"
-        cy="324"
-        rx="130"
-        ry="19"
-        fill="#1976ff"
-        opacity=".24"
-        filter="url(#blur)"
-      />
-      <Block x={720} y={252} w={138} h={14} {...blue} />
-      <Block x={720} y={241} w={138} h={14} {...ice} />
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(720 ${205 - i * 43})`}>
-          <Block
-            x={0}
-            y={3}
-            w={93}
-            h={39}
-            top="#167bff"
-            left="#52f4ff"
-            right="#04aaff"
-          />
-          <Block x={0} y={0} w={99} h={35} {...blue} top="#83cdff" />
-          <g transform="translate(0 49.5) skewY(26.565)">
-            <rect x="-89" y="7" width="78" height="21" rx="4" fill="#07369d" />
-            {[0, 1, 2].map((j) => (
-              <circle
-                key={j}
-                cx={-79 + j * 10}
-                cy="17"
-                r="3"
-                fill={j === 0 ? "#64ffc3" : "#95dbff"}
-              />
-            ))}
-            <rect x="-44" y="15" width="25" height="4" fill="#6fbfff" />
-          </g>
-          <g transform="translate(0 49.5) skewY(-26.565)">
-            {Array.from({ length: 10 }, (_, j) => (
+      <Node x={login ? 260 : 440} y={222} type={0} />
+      {!login && <Node x={1000} y={222} type={1} />}
+      <g transform={login ? "translate(610 50) scale(.8)" : undefined}>
+        <ellipse
+          cx="720"
+          cy="324"
+          rx="130"
+          ry="19"
+          fill="#1976ff"
+          opacity=".24"
+          filter="url(#blur)"
+        />
+        <Block x={720} y={252} w={138} h={14} {...blue} />
+        <Block x={720} y={241} w={138} h={14} {...ice} />
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(720 ${205 - i * 43})`}>
+            <Block
+              x={0}
+              y={3}
+              w={93}
+              h={39}
+              top="#167bff"
+              left="#52f4ff"
+              right="#04aaff"
+            />
+            <Block x={0} y={0} w={99} h={35} {...blue} top="#83cdff" />
+            <g transform="translate(0 49.5) skewY(26.565)">
               <rect
-                key={j}
-                x={16 + j * 7}
-                y="8"
-                width="3"
-                height="19"
-                rx="1"
-                fill="#002d97"
+                x="-89"
+                y="7"
+                width="78"
+                height="21"
+                rx="4"
+                fill="#07369d"
               />
-            ))}
+              {[0, 1, 2].map((j) => (
+                <circle
+                  key={j}
+                  cx={-79 + j * 10}
+                  cy="17"
+                  r="3"
+                  fill={j === 0 ? "#64ffc3" : "#95dbff"}
+                />
+              ))}
+              <rect x="-44" y="15" width="25" height="4" fill="#6fbfff" />
+            </g>
+            <g transform="translate(0 49.5) skewY(-26.565)">
+              {Array.from({ length: 10 }, (_, j) => (
+                <rect
+                  key={j}
+                  x={16 + j * 7}
+                  y="8"
+                  width="3"
+                  height="19"
+                  rx="1"
+                  fill="#002d97"
+                />
+              ))}
+            </g>
           </g>
-        </g>
-      ))}
-      <path d="M685 119l35 -18 35 18 -35 18Z" fill="#fff" />
-      <path
-        d="M685 128l35 18 35 -18"
-        fill="none"
-        stroke="white"
-        strokeWidth="5"
-      />
+        ))}
+        <path d="M685 119l35 -18 35 18 -35 18Z" fill="#fff" />
+        <path
+          d="M685 128l35 18 35 -18"
+          fill="none"
+          stroke="white"
+          strokeWidth="5"
+        />
+      </g>
       {[
         [254, 67],
         [340, 224],

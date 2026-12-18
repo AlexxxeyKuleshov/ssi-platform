@@ -1,3 +1,4 @@
+import { identity, scoped, signOut, manage, server } from "./auth";
 import { Profile } from "./Profile";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -86,7 +87,13 @@ export function Header({ inside = false }: { inside?: boolean }) {
   const root = useRef<HTMLElement>(null);
   function change(diff: Partial<Prefs>) {
     const next = { ...p, ...diff };
-    localStorage.setItem("ssi.preferences", JSON.stringify(next));
+    const { lang, dark, accent, motion, ...profile } = next;
+    localStorage.setItem(
+      "ssi.interface",
+      JSON.stringify({ lang, dark, accent, motion }),
+    );
+    if (identity)
+      localStorage.setItem(scoped("ssi.preferences"), JSON.stringify(profile));
     set(next);
     apply(next);
     if (diff.lang) location.reload();
@@ -111,7 +118,11 @@ export function Header({ inside = false }: { inside?: boolean }) {
   const toggle = (s: string) => show(popup === s ? "" : s);
   const avatar = (
     <span className="avatar">
-      {Array.from(p.name.trim())[0]?.toUpperCase() || "S"}
+      {p.avatar ? (
+        <img alt="" src={p.avatar} />
+      ) : (
+        Array.from(p.name.trim())[0]?.toUpperCase() || "S"
+      )}
     </span>
   );
   const theme = t("Переключить тему", "Switch theme");
@@ -157,13 +168,19 @@ export function Header({ inside = false }: { inside?: boolean }) {
             >
               {p.dark ? <Sun /> : <Moon />}
             </button>
-            <button
-              aria-label={account[0][1]}
-              aria-expanded={popup === "profile"}
-              onClick={() => toggle("profile")}
-            >
-              {avatar}
-            </button>
+            {!identity ? (
+              <a className="loginLink" href="#console">
+                {t("Войти", "Sign in")}
+              </a>
+            ) : (
+              <button
+                aria-label={account[0][1]}
+                aria-expanded={popup === "profile"}
+                onClick={() => toggle("profile")}
+              >
+                {avatar}
+              </button>
+            )}
             {!inside && (
               <button
                 className="hamb"
@@ -179,7 +196,11 @@ export function Header({ inside = false }: { inside?: boolean }) {
                   {avatar}
                   <div>
                     <strong>{p.name}</strong>
-                    <p>{p.status || t("Локальный профиль", "Local profile")}</p>
+                    <p>
+                      {[p.emoji, p.status].filter(Boolean).join(" ") ||
+                        p.specialty ||
+                        p.email}
+                    </p>
                   </div>
                 </div>
                 {account.map(([id, label, Icon]) => (
@@ -194,6 +215,16 @@ export function Header({ inside = false }: { inside?: boolean }) {
                     {label}
                   </button>
                 ))}
+                {server && (
+                  <button onClick={() => manage()}>
+                    <ShieldCheck size={18} />
+                    {t("Пароль и 2FA", "Password and 2FA")}
+                  </button>
+                )}
+                <button onClick={() => signOut()}>
+                  <ArrowUpRight size={18} />
+                  {t("Выйти", "Sign out")}
+                </button>
                 <hr />
                 <a href="./privacy.html">
                   <ShieldCheck size={18} />

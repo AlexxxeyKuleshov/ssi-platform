@@ -1,3 +1,4 @@
+import { identity, scoped } from "./auth";
 export const defaults = {
   dark: false,
   accent: "blue",
@@ -8,6 +9,8 @@ export const defaults = {
   specialty: "",
   email: "",
   status: "",
+  emoji: "",
+  avatar: "",
   env: "dev",
   provider: "Yandex Cloud",
 };
@@ -17,7 +20,17 @@ export function load(): Prefs {
   try {
     return {
       ...defaults,
-      ...JSON.parse(localStorage.getItem("ssi.preferences") || "{}"),
+      ...JSON.parse(localStorage.getItem("ssi.interface") || "{}"),
+      ...(identity
+        ? {
+            name: identity.name,
+            email: identity.email,
+            specialty: identity.seed?.role || "",
+            ...JSON.parse(
+              localStorage.getItem(scoped("ssi.preferences")) || "{}",
+            ),
+          }
+        : {}),
     };
   } catch {
     return defaults;

@@ -12,7 +12,7 @@ const {title,english}=Astro.props
 <meta name="robots" content="noindex,follow" />
 <script is:inline>
 try {
- const p=JSON.parse(localStorage.getItem('ssi.preferences')||'{}');
+ const p=JSON.parse(localStorage.getItem('ssi.interface')||'{}');
  document.documentElement.lang=p.lang==='en'?'en':'ru';
  document.documentElement.dataset.theme=p.dark?'dark':'light'
 } catch {}

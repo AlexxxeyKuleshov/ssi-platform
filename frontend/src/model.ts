@@ -1,3 +1,4 @@
+import { identity, scoped } from "./auth";
 import { t } from "./preferences";
 import { Database, Layers3, HardDrive, Search, Server } from "lucide-react";
 const services = [
@@ -51,24 +52,21 @@ type Resource = {
   failSSH?: boolean;
   retriedAt?: number;
 };
-const demo: Resource[] = [
-  "orders-db",
-  "analytics-store",
-  "media-storage",
-  "logs-dev",
-].map((name, i) => ({
-  id: "demo-" + i,
-  name,
-  service: services[i].name,
-  provider: i % 2 ? "Cloud.ru" : "Yandex Cloud",
-  cpu: [4, 8, 2, 4][i],
-  ram: [8, 16, 4, 8][i],
-  disk: 40,
-  env: i === 3 ? "test" : "dev",
-  created: 0,
-  drift: i === 1,
-}));
-const key = "ssi.demo.resources.v1";
+const key = scoped("ssi.resources");
+function seedRows(): Resource[] {
+  return (identity?.seed?.names || []).map((name, i) => ({
+    id: identity?.seed?.id === "developer" ? "demo-" + i : "seed-" + i,
+    name,
+    service: services[i].name,
+    provider: i % 2 ? "Cloud.ru" : "Yandex Cloud",
+    cpu: [4, 8, 2, 4][i],
+    ram: [8, 16, 4, 8][i],
+    disk: 40,
+    env: i === 3 ? "test" : "dev",
+    created: 0,
+    drift: i === 1,
+  }));
+}
 function readRows(): Resource[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "null");
@@ -87,7 +85,7 @@ function readRows(): Resource[] {
     )
       return data;
   } catch {}
-  return demo;
+  return seedRows();
 }
 
 export { services, key, readRows };
