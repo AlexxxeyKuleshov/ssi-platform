@@ -27,4 +27,4 @@
 
 ## Локальный вход без обязательной 2FA
 
-В каталоге keycloak выполните `SSI_PASSWORD_SANDBOX=1 python3 setup.py` и `docker --context default compose -f compose.password.yaml up -d`. В frontend/.env.local задайте PUBLIC_KEYCLOAK_URL=http://127.0.0.1:18082 и PUBLIC_TEST_ACCOUNTS=true. Перезапустите фронтенд или пересоберите статический сайт. Этот стенд имеет собственную базу, без внешних провайдеров. Чтобы вернуться к стенду с 2FA, смените порт на 18081 для ssi-signup и пересоберите фронтенд.
+В каталоге keycloak выполните `SSI_PASSWORD_SANDBOX=1 python3 setup.py` и `docker --context desktop-linux compose -f compose.password.yaml up -d`. В frontend/.env.local задайте PUBLIC_KEYCLOAK_URL=http://127.0.0.1:18082 и PUBLIC_TEST_ACCOUNTS=true. Перезапустите фронтенд или пересоберите статический сайт. Этот стенд имеет собственную базу, без внешних провайдеров. Чтобы вернуться к стенду с 2FA, смените порт на 18081 для ssi-signup и пересоберите фронтенд.

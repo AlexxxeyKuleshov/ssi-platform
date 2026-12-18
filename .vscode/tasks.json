@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": { "executable": "/usr/bin/bash", "args": ["-c"] }
+  },
+  "tasks": [
+    {
+      "label": "SSI: MongoDB up",
+      "type": "shell",
+      "command": "bash database/setup.sh up -d --wait mongo",
+      "problemMatcher": []
+    },
+    {
+      "label": "SSI: MongoDB check",
+      "type": "shell",
+      "command": "bash database/setup.sh exec -T mongo mongosh --quiet ssi --eval \"$(cat database/mongodb/check.js)\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "SSI: Docker status",
+      "type": "shell",
+      "command": "bash database/setup.sh --profile storage ps",
+      "problemMatcher": []
+    }
+  ]
+}

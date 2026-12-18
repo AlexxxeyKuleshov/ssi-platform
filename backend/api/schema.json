@@ -1,0 +1,205 @@
+{
+  "workflow_tasks": {
+    "required": [
+      "resource_id",
+      "workflow_id",
+      "status",
+      "steps",
+      "started_at"
+    ],
+    "properties": {
+      "resource_id": {
+        "bsonType": "objectId"
+      },
+      "workflow_id": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "status": {
+        "enum": [
+          "running",
+          "retrying",
+          "completed",
+          "failed"
+        ]
+      },
+      "steps": {
+        "bsonType": "array"
+      },
+      "started_at": {
+        "bsonType": "date"
+      },
+      "finished_at": {
+        "bsonType": "date"
+      }
+    }
+  },
+  "resources": {
+    "required": [
+      "owner_id",
+      "environment_id",
+      "provider_id",
+      "type",
+      "spec",
+      "status",
+      "workflow_id",
+      "desired_state",
+      "created_at"
+    ],
+    "properties": {
+      "owner_id": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "environment_id": {
+        "bsonType": "objectId"
+      },
+      "provider_id": {
+        "bsonType": "objectId"
+      },
+      "type": {
+        "enum": [
+          "vm",
+          "managed-service"
+        ]
+      },
+      "spec": {
+        "bsonType": "object"
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "provisioning",
+          "active",
+          "drifted",
+          "deleted"
+        ]
+      },
+      "workflow_id": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "desired_state": {
+        "bsonType": "object"
+      },
+      "created_at": {
+        "bsonType": "date"
+      },
+      "template_id": {
+        "bsonType": "objectId"
+      },
+      "observed_state": {
+        "bsonType": "object"
+      }
+    }
+  },
+  "drift_snapshots": {
+    "required": [
+      "resource_id",
+      "detected_at",
+      "diff",
+      "notified"
+    ],
+    "properties": {
+      "resource_id": {
+        "bsonType": "objectId"
+      },
+      "detected_at": {
+        "bsonType": "date"
+      },
+      "diff": {
+        "bsonType": "object"
+      },
+      "notified": {
+        "bsonType": "bool"
+      }
+    }
+  },
+  "templates": {
+    "required": [
+      "name",
+      "service",
+      "ansible_playbook_ref",
+      "version",
+      "description"
+    ],
+    "properties": {
+      "name": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "service": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "ansible_playbook_ref": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "version": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "description": {
+        "bsonType": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "environments": {
+    "required": [
+      "name",
+      "policies",
+      "owner_group",
+      "allowed_providers"
+    ],
+    "properties": {
+      "name": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "policies": {
+        "bsonType": "object"
+      },
+      "owner_group": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "allowed_providers": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "objectId"
+        },
+        "uniqueItems": true
+      }
+    }
+  },
+  "providers": {
+    "required": [
+      "name",
+      "type",
+      "tofu_module_ref",
+      "api_endpoint"
+    ],
+    "properties": {
+      "name": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "type": {
+        "enum": [
+          "public_cloud",
+          "on_premise"
+        ]
+      },
+      "tofu_module_ref": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "api_endpoint": {
+        "bsonType": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
