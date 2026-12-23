@@ -42,7 +42,7 @@ function demoAccount(id: string | null) {
   const seed = accounts.find((a) => a.id === id);
   if (seed) return seed;
   if (id?.startsWith("local-") && localStorage.getItem("ssi.demo." + id))
-    return { id, name: id.slice(6), role: "Demo", names: [] as string[] };
+    return { id, name: id.slice(6), role: "Local", names: [] as string[] };
 }
 export async function register(name: string) {
   if (server) {

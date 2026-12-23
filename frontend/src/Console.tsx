@@ -1,9 +1,15 @@
+import { summary } from "./options";
+import { Sky } from "./Sky";
+import { folderId, folders, projectName } from "./model";
+import { Folder, FolderOpen } from "lucide-react";
+import { Order, Manage, Quota, environments } from "./Workspace";
 import { Pipeline } from "./Pipeline";
-import { t, load, en } from "./preferences";
+import { t, en } from "./preferences";
 import { Header } from "./Chrome";
 import { useEffect, useState } from "react";
 import {
   Boxes,
+  Layers,
   Plus,
   ChevronDown,
   LayoutDashboard,
@@ -12,7 +18,8 @@ import {
 
 import {
   services,
-  providers,
+  steps,
+  ready,
   key,
   readRows,
   failed,
@@ -24,8 +31,9 @@ import {
 const tabs = [
   ["", t("Обзор", "Overview"), LayoutDashboard],
   ["catalog", t("Каталог сервисов", "Service catalog"), Boxes],
+  ["stacks", t("Стенды", "Stacks"), Layers],
 ] as const;
-const envs = ["dev", "test", "prod"];
+
 export function Console({ route }: { route: string[] }) {
   const [rows, update] = useState(readRows),
     [now, tick] = useState(Date.now);
@@ -33,16 +41,48 @@ export function Console({ route }: { route: string[] }) {
     [env, filter] = useState(""),
     [open, expand] = useState(""),
     [error, warn] = useState("");
-  const page = ["order", "catalog"].includes(route[0]) ? route[0] : "";
+  const [unfold, setUnfold] = useState<string[]>([]);
+  const [limit, more] = useState(25);
+  function reveal(r: Resource) {
+    setUnfold([folderId(r)]);
+    expand(r.id);
+    more(
+      Math.max(25, folders(rows).findIndex(([id]) => id === folderId(r)) + 1),
+    );
+    location.hash = "console";
+  }
+  const envs = environments(rows);
+  function persist(next: Resource[]) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      update(next);
+      warn("");
+      return true;
+    } catch {
+      warn(t("Не удалось сохранить изменения", "Changes could not be saved"));
+      return false;
+    }
+  }
+  const page = ["order", "catalog", "stacks"].includes(route[0])
+    ? route[0]
+    : "";
   const service = services[Number(route[1])];
   const visible = rows.filter(
     (r) =>
       (!env || env === r.env) &&
-      [r.name, r.service, r.provider]
+      [
+        r.name,
+        r.service,
+        r.provider,
+        projectName(r),
+        r.order?.name,
+        r.order?.template,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const groups = folders(visible);
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 500);
     return () => clearInterval(timer);
@@ -52,9 +92,21 @@ export function Console({ route }: { route: string[] }) {
     filter("");
     warn("");
   }, [page, service]);
+  useEffect(() => {
+    if (page || !open) return;
+    const id = requestAnimationFrame(() =>
+      document
+        .getElementById("resource-" + open)
+        ?.scrollIntoView({ block: "center" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [page, open]);
   return (
     <div className="console">
       <Header inside />
+      <div className="cloudScene" aria-hidden="true">
+        <Sky />
+      </div>
 
       <main className="wrap dashboard">
         <aside>
@@ -70,106 +122,28 @@ export function Console({ route }: { route: string[] }) {
           ))}
         </aside>
         <section>
-          {page === "order" && service ? (
+          {error && <p role="alert">{error}</p>}
+          {page === "stacks" || (page === "order" && service) ? (
             <>
               <a href="#console/catalog">
-                <ArrowLeft size={17} /> {t("К каталогу", "Back to catalog")}
+                <ArrowLeft size={17} />
+                {t("К каталогу", "Back to catalog")}
               </a>
-              <h2>{service.name}</h2>
-              <form
-                key={service.name}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const data = new FormData(e.currentTarget);
-                  const name = String(data.get("name")).trim();
-                  if (rows.some((r) => r.name === name))
-                    return warn(t("Это имя уже занято", "This name is taken"));
-                  const created = Date.now();
-                  const row: Resource = {
-                    name,
-                    id: String(created),
-                    created,
-                    service: service.name,
-                    provider: String(data.get("provider")),
-                    env: String(data.get("env")),
-                    cpu: Number(data.get("cpu")),
-                    ram: Number(data.get("ram")),
-                    disk: Number(data.get("disk")),
-                    drift: false,
-                    failSSH: data.has("failSSH"),
-                  };
-                  const next = [row, ...rows];
-                  try {
-                    localStorage.setItem(key, JSON.stringify(next));
-                  } catch {
-                    return warn(
-                      t(
-                        "Не удалось сохранить заявку. Проверьте разрешения браузера.",
-                        "Cannot save the request. Check browser permissions.",
-                      ),
-                    );
+              <h2>
+                {page === "stacks"
+                  ? t("Новый стенд", "New stack")
+                  : service.name}
+              </h2>
+              <Order
+                key={page + route[1]}
+                rows={rows}
+                index={page === "stacks" ? -1 : Number(route[1])}
+                submit={(items) => {
+                  if (persist([...items, ...rows])) {
+                    reveal(items[0]);
                   }
-                  update(next);
-                  expand(row.id);
-                  location.hash = "console";
                 }}
-              >
-                <label>
-                  {t("Имя ресурса", "Resource name")}
-                  <input
-                    name="name"
-                    required
-                    pattern="[a-z][a-z0-9\-]{1,39}"
-                    title={t(
-                      "От 2 до 40 символов, начните со строчной латинской буквы. Допускаются цифры и дефис.",
-                      "Use 2 to 40 lowercase letters, digits or hyphens, beginning with a letter.",
-                    )}
-                    placeholder="project-db"
-                  />
-                </label>
-                {(
-                  [
-                    ["provider", t("Провайдер", "Provider"), providers],
-                    ["env", t("Окружение", "Environment"), envs],
-                    ["cpu", t("Ядра vCPU", "vCPU cores"), [2, 4, 8, 16]],
-                    ["ram", t("Память, ГБ", "Memory, GB"), [4, 8, 16, 32]],
-                    ["disk", t("Диск, ГБ", "Disk, GB"), [40, 80, 160, 320]],
-                  ] as const
-                ).map(([id, label, options]) => (
-                  <label key={id}>
-                    {label}
-                    <select
-                      name={id}
-                      defaultValue={
-                        id === "provider"
-                          ? load().provider
-                          : id === "env"
-                            ? load().env
-                            : undefined
-                      }
-                    >
-                      {options.map((o) => (
-                        <option key={o}>{o}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-
-                <p>
-                  {t(
-                    "Заявка хранится в браузере. Облачные ресурсы не создаются.",
-                    "Requests are saved locally. No cloud resources are created.",
-                  )}
-                </p>
-                {error && <p role="alert">{error}</p>}
-                <label className="motion simulate">
-                  <input type="checkbox" name="failSSH" />
-                  {t("Смоделировать ошибку SSH", "Simulate SSH failure")}
-                </label>
-                <button className="btn">
-                  {t("Создать заявку", "Submit request")}
-                </button>
-              </form>
+              />
             </>
           ) : (
             <>
@@ -183,6 +157,16 @@ export function Console({ route }: { route: string[] }) {
               </div>
               {page === "catalog" ? (
                 <div className="catalog">
+                  <a href="#console/stacks">
+                    <span className="blue">
+                      <Layers />
+                    </span>
+                    <div>
+                      <strong>{t("Стенд из шаблона", "Stack template")}</strong>
+                      <p>Backend · GitOps · Data</p>
+                    </div>
+                    <Plus />
+                  </a>
                   {services.map(
                     ({ name, icon: Icon, color, description }, i) => (
                       <a key={name} href={"#console/order/" + i}>
@@ -226,6 +210,7 @@ export function Console({ route }: { route: string[] }) {
                           </article>
                         ))}
                       </div>
+                      <Quota rows={rows} />
                       <h3>{t("Мои ресурсы", "My resources")}</h3>
                     </>
                   )}
@@ -250,91 +235,176 @@ export function Console({ route }: { route: string[] }) {
                     </select>
                   </div>
                   <div className="rows">
-                    {visible.map((r) => {
-                      const stage = phase(r, now);
-                      const stopped = failed(r, now);
-                      const { icon: Icon, color } = services.find(
-                        (s) => s.name === r.service,
-                      )!;
+                    {groups.slice(0, limit).map(([id, members]) => {
+                      const first = members[0],
+                        order = first.order;
+                      const expanded = unfold.includes(id);
+                      const Icon = expanded ? FolderOpen : Folder;
                       return (
-                        <div key={r.id}>
+                        <div key={id} className="orderGroup">
                           <button
-                            className="row"
-                            aria-expanded={open === r.id}
-                            onClick={() => expand(open === r.id ? "" : r.id)}
+                            className="folderHead"
+                            aria-expanded={expanded}
+                            onClick={() =>
+                              setUnfold(
+                                expanded
+                                  ? unfold.filter((v) => v !== id)
+                                  : [...unfold, id],
+                              )
+                            }
                           >
-                            <span className={color}>
-                              <Icon />
+                            <Icon />
+                            <span>
+                              <strong>
+                                {order?.name || projectName(first)}
+                              </strong>
+                              <small>
+                                {order
+                                  ? [
+                                      order.template,
+                                      projectName(first) !== order.name
+                                        ? projectName(first)
+                                        : "",
+                                      first.env,
+                                      new Date(
+                                        first.created,
+                                      ).toLocaleDateString(),
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" · ")
+                                  : t(
+                                      "Отдельные ресурсы",
+                                      "Individual resources",
+                                    )}
+                              </small>
                             </span>
-                            <div>
-                              <strong>{r.name}</strong>
-                              <p>{r.service}</p>
-                            </div>
-                            <div>
-                              {r.provider}
-                              <p>{r.env}</p>
-                            </div>
-                            <b
-                              className={
-                                stopped
-                                  ? "failed"
-                                  : r.drift
-                                    ? "amber"
-                                    : stage === stages.length
-                                      ? "green"
-                                      : "blue"
-                              }
-                            >
-                              {stopped
-                                ? t("Ошибка SSH", "SSH failed")
-                                : r.drift
-                                  ? t("Расхождение", "Drift")
-                                  : stage === stages.length
-                                    ? t("Активен", "Active")
-                                    : stages[stage]}
-                            </b>
+                            <b>{members.length}</b>
                             <ChevronDown size={18} />
                           </button>
-                          {open === r.id && (
-                            <div className="info">
-                              <strong>
-                                {r.cpu} vCPU · {r.ram} {t("ГБ", "GB")} RAM ·{" "}
-                                {r.disk} {t("ГБ", "GB")} SSD
-                              </strong>
-                              {r.drift && (
-                                <p>
-                                  {t("Запрошено", "Requested")} {r.cpu} vCPU,{" "}
-                                  {t("фактически", "actual")} {r.cpu + 2} vCPU.
-                                </p>
-                              )}
-                              <p>
-                                {r.created
-                                  ? new Date(r.created).toLocaleString(
-                                      en ? "en-US" : "ru-RU",
-                                    )
-                                  : t("Пример заявки", "Sample request")}
-                              </p>
-                              <Pipeline
-                                resource={r}
-                                now={now}
-                                retry={() => {
-                                  const next = rows.map((item) =>
-                                    item.id === r.id
-                                      ? { ...item, retriedAt: Date.now() }
-                                      : item,
-                                  );
-                                  localStorage.setItem(
-                                    key,
-                                    JSON.stringify(next),
-                                  );
-                                  update(next);
-                                }}
-                              />
-                            </div>
-                          )}
+                          {expanded &&
+                            members.map((r) => {
+                              const stage = phase(r, now);
+                              const stopped = failed(r, now);
+                              const { icon: Icon, color } = services.find(
+                                (s) => s.name === r.service,
+                              )!;
+                              return (
+                                <div key={r.id} id={"resource-" + r.id}>
+                                  <button
+                                    className="row"
+                                    aria-expanded={open === r.id}
+                                    onClick={() =>
+                                      expand(open === r.id ? "" : r.id)
+                                    }
+                                  >
+                                    <span className={color}>
+                                      <Icon />
+                                    </span>
+                                    <div>
+                                      <strong>{r.name}</strong>
+                                      <p>{r.service}</p>
+                                    </div>
+                                    <div>
+                                      {r.provider}
+                                      <p>{r.env}</p>
+                                    </div>
+                                    <b
+                                      className={
+                                        stopped
+                                          ? "failed"
+                                          : r.drift
+                                            ? "amber"
+                                            : stage === stages.length
+                                              ? "green"
+                                              : "blue"
+                                      }
+                                    >
+                                      {stopped
+                                        ? t("Ошибка SSH", "SSH failed")
+                                        : r.drift
+                                          ? t("Расхождение", "Drift")
+                                          : stage === stages.length
+                                            ? t("Активен", "Active")
+                                            : (r.startsAt ?? 0) > now
+                                              ? t(
+                                                  "Ждёт кластер",
+                                                  "Waiting for cluster",
+                                                )
+                                              : steps(r)[stage]}
+                                    </b>
+                                    <ChevronDown size={18} />
+                                  </button>
+                                  {open === r.id && (
+                                    <div className="info">
+                                      <strong>
+                                        {summary(
+                                          r,
+                                          services.findIndex(
+                                            (v) => v.name === r.service,
+                                          ),
+                                        )}{" "}
+                                      </strong>
+                                      {r.drift && (
+                                        <p>
+                                          {t("Запрошено", "Requested")} {r.cpu}{" "}
+                                          vCPU, {t("фактически", "actual")}{" "}
+                                          {r.cpu + 2} vCPU.
+                                        </p>
+                                      )}
+                                      <p>
+                                        {r.created
+                                          ? new Date(r.created).toLocaleString(
+                                              en ? "en-US" : "ru-RU",
+                                            )
+                                          : null}
+                                      </p>
+                                      {ready(r, now) && (
+                                        <Manage
+                                          rows={rows}
+                                          r={r}
+                                          patch={(changes) =>
+                                            persist(
+                                              rows.map((item) =>
+                                                item.id === r.id
+                                                  ? { ...item, ...changes }
+                                                  : item,
+                                              ),
+                                            )
+                                          }
+                                        />
+                                      )}
+                                      <Pipeline
+                                        resource={r}
+                                        now={now}
+                                        retry={() => {
+                                          const next = rows.map((item) =>
+                                            item.id === r.id
+                                              ? {
+                                                  ...item,
+                                                  retriedAt: Date.now(),
+                                                }
+                                              : item,
+                                          );
+                                          persist(next);
+                                        }}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
                         </div>
                       );
                     })}
+                    {groups.length > limit && (
+                      <button
+                        className="moreFolders"
+                        onClick={() => more(limit + 25)}
+                      >
+                        {t("Показать ещё", "Show more")} ·{" "}
+                        {groups.length - limit}
+                      </button>
+                    )}
                     {!visible.length && (
                       <p className="info">
                         {t("Ресурсы не найдены", "No resources found")}

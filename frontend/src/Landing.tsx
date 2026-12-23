@@ -214,8 +214,8 @@ export function Landing() {
           {[
             [
               t(
-                "Создаёт ли демо реальные ресурсы?",
-                "Does the demo create real resources?",
+                "Создаёт ли платформа реальные ресурсы?",
+                "Does the platform create real resources?",
               ),
               t(
                 "Нет. Консоль имитирует этапы развёртывания без подключения к облакам. Заказы не тарифицируются.",
@@ -225,8 +225,8 @@ export function Landing() {
             [
               t("Где хранятся мои заявки?", "Where are requests stored?"),
               t(
-                "В локальном хранилище этого браузера. После очистки данных сайта останутся только демонстрационные примеры.",
-                "In this browser. Clearing site data restores the demo examples.",
+                "В локальном хранилище этого браузера. После очистки данных сайта останутся только исходные примеры.",
+                "In this browser. Clearing site data restores the original examples.",
               ),
             ],
             [

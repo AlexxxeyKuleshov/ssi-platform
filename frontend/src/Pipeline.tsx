@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Terminal,
 } from "lucide-react";
-import { phase, stages, failed, type Resource } from "./model";
+import { phase, steps, failed, type Resource } from "./model";
 import { t } from "./preferences";
 
 const jobs = ["validate", "provision", "connect", "configure", "verify"];
@@ -29,7 +29,7 @@ export function Pipeline({
   retry: () => void;
 }) {
   const broken = failed(r, now);
-  const current = broken ? 2 : phase(r, now);
+  const current = (r.startsAt ?? 0) > now ? -1 : broken ? 2 : phase(r, now);
   const [selected, select] = useState<number | null>(broken ? 2 : null);
   function state(i: number) {
     if (i < current) return "pass";
@@ -65,6 +65,24 @@ export function Pipeline({
       "OK: resource ready",
     ],
   ];
+  if (!r.cpu) messages[0][1] = "Check service configuration";
+  const stages = steps(r);
+  if (r.service === "MinIO") {
+    messages[1] = [r.provider, "Create bucket", r.name];
+    messages[2] = ["S3 endpoint", "Check access", "Connected"];
+    messages[3] = ["Set quota", r.disk + " GiB", "Bucket ready"];
+  } else if (r.workers) {
+    messages[1] = [r.provider, "1 control plane", r.workers + " workers"];
+    messages[2] = ["Bootstrap API server", "Join workers", "Nodes registered"];
+    messages[3] = ["Configure CNI", "Check CoreDNS", "Network ready"];
+  } else if (r.cluster) {
+    messages[1] = ["Cluster: " + r.cluster, "Connect to API", "Connected"];
+    messages[2] = ["Check namespace permissions", "RBAC", "Allowed"];
+    messages[3] =
+      r.service === "Namespace"
+        ? ["Create " + r.name, "Set CPU and memory quota", "Quota applied"]
+        : ["Install " + r.service, "Wait for pods", "Ready"];
+  }
   const previous = t("Предыдущая попытка", "Previous attempt");
   return (
     <div className="pipeline">
@@ -106,8 +124,7 @@ export function Pipeline({
       {selected !== null && (
         <div className="terminal">
           <div>
-            <Terminal size={16} /> {jobs[selected]} ·{" "}
-            {t("Демо-лог", "Demo log")}
+            <Terminal size={16} /> {jobs[selected]} · {t("Журнал", "Log")}
           </div>
           {selected === 2 && r.retriedAt && (
             <code className="bad">

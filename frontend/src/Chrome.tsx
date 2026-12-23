@@ -147,9 +147,7 @@ export function Header({ inside = false }: { inside?: boolean }) {
                 </a>
               ))}
             </nav>
-          ) : (
-            <span className="demo">{t("Демо-режим", "Demo mode")}</span>
-          )}
+          ) : null}
           <div className="tools">
             {inside && (
               <a
@@ -359,8 +357,8 @@ function Chat() {
     <>
       <p>
         {t(
-          "Локальный помощник по демо. Сообщения не отправляются оператору.",
-          "Local demo assistant. No messages are sent to an operator.",
+          "Локальный помощник SSI. Сообщения не отправляются оператору.",
+          "Local assistant. No messages are sent to an operator.",
         )}
       </p>
       <div role="log" ref={log}>

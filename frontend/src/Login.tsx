@@ -51,7 +51,7 @@ export function Login() {
           </a>
           <h1>
             {signup
-              ? t("Новый демопрофиль", "New demo profile")
+              ? t("Новый профиль", "New profile")
               : t("Вход в консоль", "Sign in")}
           </h1>
           <p>
@@ -61,8 +61,8 @@ export function Login() {
                   "Enter your username or email. Enter your password on the next step.",
                 )
               : t(
-                  "Деморежим без пароля. Профили доступны всем пользователям этого браузера.",
-                  "Passwordless demo. Profiles are shared with everyone using this browser.",
+                  "Вход без пароля. Профили доступны всем пользователям этого браузера.",
+                  "Passwordless access. Profiles are shared with everyone using this browser.",
                 )}
           </p>
           {server === "http://127.0.0.1:18082" && (
@@ -86,7 +86,7 @@ export function Login() {
             <label>
               {server
                 ? t("Логин или почта", "Username or email")
-                : t("Логин демопрофиля", "Demo username")}
+                : t("Логин профиля", "Username")}
               <input
                 required
                 autoComplete="username"

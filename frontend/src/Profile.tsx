@@ -190,8 +190,8 @@ export function Profile({
           </summary>
           <p>
             {t(
-              "Учебный режим. Начальный пароль — demo-ssi. Используйте вымышленные данные. Пароль сбросится после перезагрузки.",
-              "Demo only. Initial password is demo-ssi. Use fictional data. Reloading resets the password.",
+              "Начальный пароль — demo-ssi. Используйте вымышленные данные. Пароль сбросится после перезагрузки.",
+              "Initial password is demo-ssi. Use fictional data. Reloading resets the password.",
             )}
           </p>
           <form
@@ -218,8 +218,8 @@ export function Profile({
               form.reset();
               setMessage(
                 t(
-                  "Демопароль изменён до перезагрузки",
-                  "Demo password changed until reload",
+                  "Пароль изменён до перезагрузки",
+                  "Password changed until reload",
                 ),
               );
             }}
@@ -240,7 +240,7 @@ export function Profile({
               <input type="password" name="repeat" required minLength={8} />
             </label>
             <button className="btn small">
-              {t("Обновить демопароль", "Update demo password")}
+              {t("Обновить пароль", "Update password")}
             </button>
             <p role="status">{message}</p>
           </form>

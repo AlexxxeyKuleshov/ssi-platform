@@ -8,7 +8,7 @@ const {title,english}=Astro.props
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <Meta title={title + " · SSI Platform"} path={Astro.url.pathname.endsWith(".html") ? Astro.url.pathname : Astro.url.pathname.replace(/\/$/,"")+".html"}
- description={title === "Оферта" ? "Проект условий использования демонстрационной версии SSI Platform." : "Какие данные SSI Platform хранит в браузере и как удалить заявки и настройки."} />
+ description={title === "Оферта" ? "Проект условий использования SSI Platform." : "Какие данные SSI Platform хранит в браузере и как удалить заявки и настройки."} />
 <meta name="robots" content="noindex,follow" />
 <script is:inline>
 try {
@@ -21,8 +21,8 @@ try {
 <body>
 <main>
 <a href="./index.html">← SSI Platform</a>
-<section lang="ru"><small>Учебная версия · Черновик</small><h1>{title}</h1><slot/></section>
-<section lang="en"><small>Educational demo · Draft</small><h1>{english}</h1><slot name="en"/></section>
+<section lang="ru"><small>Черновик</small><h1>{title}</h1><slot/></section>
+<section lang="en"><small>Draft</small><h1>{english}</h1><slot name="en"/></section>
 <a href="https://github.com/AlexxxeyKuleshov/ssi-platform/issues">GitHub Issues ↗</a>
 </main>
 </body>

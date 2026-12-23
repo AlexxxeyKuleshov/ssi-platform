@@ -1,6 +1,17 @@
 import { identity, scoped } from "./auth";
 import { t } from "./preferences";
-import { Database, Layers3, HardDrive, Search, Server } from "lucide-react";
+import {
+  Database,
+  Layers3,
+  HardDrive,
+  Search,
+  Server,
+  Network,
+  Boxes,
+  Cpu,
+  Activity,
+  GitBranch,
+} from "lucide-react";
 const services = [
   {
     name: "PostgreSQL",
@@ -37,6 +48,44 @@ const services = [
     icon: Server,
     color: "blue",
   },
+  {
+    name: "Kubernetes",
+    tag: "K8s",
+    description: t("Кластер с рабочими узлами", "Cluster with worker nodes"),
+    icon: Network,
+    color: "blue",
+  },
+  {
+    name: "Namespace",
+    tag: "NS",
+    description: t("Пространство имён в кластере", "Namespace in a cluster"),
+    icon: Boxes,
+    color: "green",
+  },
+  {
+    name: "Redis",
+    tag: "Cache",
+    description: t("Кеш и хранение сессий", "Cache and session storage"),
+    icon: Cpu,
+    color: "amber",
+  },
+  {
+    name: "Prometheus + Grafana",
+    tag: "Metrics",
+    description: t(
+      "Метрики и дашборды кластера",
+      "Cluster metrics and dashboards",
+    ),
+    icon: Activity,
+    color: "pink",
+  },
+  {
+    name: "Argo CD",
+    tag: "GitOps",
+    description: t("Синхронизация кластера с Git", "Sync cluster with Git"),
+    icon: GitBranch,
+    color: "blue",
+  },
 ];
 type Resource = {
   id: string;
@@ -48,7 +97,16 @@ type Resource = {
   disk: number;
   env: string;
   created: number;
+  startsAt?: number;
   drift: boolean;
+  settings?: Record<string, string>;
+  project?: string;
+  order?: { id: string; name: string; template: string };
+  cluster?: string;
+  workers?: number;
+  retention?: number;
+  backup?: string;
+  history?: string[];
   failSSH?: boolean;
   retriedAt?: number;
 };
@@ -83,7 +141,7 @@ function readRows(): Resource[] {
           services.some((s) => s.name === r.service),
       )
     )
-      return data;
+      return restoreOrders(data);
   } catch {}
   return seedRows();
 }
@@ -101,8 +159,85 @@ export const stages = [
 export const phase = (r: Resource, now: number) =>
   Math.min(
     stages.length,
-    Math.max(0, Math.floor((now - (r.retriedAt ?? r.created)) / 1800)) +
-      (r.retriedAt ? 2 : 0),
+    Math.max(
+      0,
+      Math.floor((now - (r.retriedAt ?? r.startsAt ?? r.created)) / 1800),
+    ) + (r.retriedAt ? 2 : 0),
   );
 export const failed = (r: Resource, now: number) =>
   !r.retriedAt && (r.failSSH || r.id === "demo-3") && phase(r, now) >= 3;
+
+export const ready = (r: Resource, now: number) =>
+  !failed(r, now) && phase(r, now) === stages.length;
+export function steps(r: Resource) {
+  if (r.service === "MinIO")
+    return [
+      stages[0],
+      t("Бакет", "Bucket"),
+      "S3 API",
+      t("Квота", "Quota"),
+      stages[4],
+    ];
+  if (r.workers)
+    return [
+      stages[0],
+      t("Узлы", "Nodes"),
+      "Control plane",
+      t("Сеть", "Network"),
+      stages[4],
+    ];
+  if (r.cluster)
+    return [
+      stages[0],
+      "Kubernetes API",
+      t("Доступ", "Access"),
+      r.service === "Namespace" ? "ResourceQuota" : "Helm",
+      stages[4],
+    ];
+  return stages;
+}
+
+function restoreOrders(rows: Resource[]) {
+  const batches = new Map<number, Resource[]>();
+  for (const r of rows) {
+    if (!r.created || r.order || !r.id.startsWith(r.created + "-")) continue;
+    const batch = batches.get(r.created) ?? [];
+    batch.push(r);
+    batches.set(r.created, batch);
+  }
+  for (const [stamp, batch] of batches) {
+    if (batch.length < 2) continue;
+    const name = batch[0].name.split("-").slice(0, -1).join("-");
+    if (
+      name &&
+      batch.every(
+        (r) =>
+          r.name ===
+            name +
+              "-" +
+              services.find((s) => s.name === r.service)?.tag.toLowerCase() &&
+          r.project === batch[0].project,
+      )
+    ) {
+      for (const r of batch)
+        r.order = { id: String(stamp), name, template: "" };
+    }
+  }
+  return rows;
+}
+export const projectName = (r: Resource) =>
+  !r.project || r.project === "default"
+    ? r.order?.name || t("Без проекта", "Unassigned")
+    : r.project;
+export const folderId = (r: Resource) =>
+  r.order?.id ?? "single:" + projectName(r);
+export function folders(rows: Resource[]) {
+  const groups = new Map<string, Resource[]>();
+  for (const r of rows) {
+    const id = folderId(r);
+    const group = groups.get(id) ?? [];
+    group.push(r);
+    groups.set(id, group);
+  }
+  return Array.from(groups.entries());
+}
