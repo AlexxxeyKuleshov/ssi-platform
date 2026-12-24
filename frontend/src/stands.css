@@ -1,0 +1,305 @@
+.dashboard .projectTools {
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.projectTools > span,
+.standPath,
+.standProject,
+.standNode,
+.standMap > strong,
+.standLegend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.standStart {
+  text-align: center;
+  padding: clamp(20px, 7vw, 100px) 0;
+}
+.standStart p,
+.standMap p,
+.standUsage p,
+.standPath {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.standGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+  margin: 30px auto;
+  max-width: 760px;
+}
+.standGrid a,
+.standProject,
+.standMap,
+.standUsage,
+.standNode {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.standGrid a {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 34px 12px;
+  font-size: 19px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--blue) 9%, var(--surface)),
+    var(--surface)
+  );
+}
+.standGrid a svg {
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+}
+.standGrid svg,
+.standProject svg,
+.standNode svg,
+.standMap > strong svg,
+.standPath a {
+  color: var(--blue);
+  flex: none;
+}
+.standGrid a:hover,
+.standProject:hover {
+  border-color: var(--blue);
+  background: var(--soft);
+}
+.dashboard :is(.standGrid, .standLayout, .standProject) small {
+  display: block;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.standPath {
+  margin-bottom: 14px;
+}
+.standProject {
+  margin-top: 12px;
+}
+.standProject strong,
+.standLegend b {
+  margin-right: auto;
+}
+.standLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 285px;
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+}
+.standMap {
+  background:
+    radial-gradient(var(--line) 0.8px, transparent 1px) 0 0/18px 18px,
+    var(--soft);
+}
+.standNode {
+  padding: 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.standTree {
+  margin-top: 16px;
+}
+.standBranches {
+  padding-left: 22px;
+}
+.standBranches > div {
+  padding: 16px 0 0 26px;
+  position: relative;
+}
+.standBranches > div:before,
+.standBranches > div:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: calc(100% - 34px);
+  border: solid var(--blue);
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 12px;
+}
+.standBranches > div:not(:last-child):after {
+  height: 100%;
+  border-width: 0 0 0 2px;
+  border-radius: 0;
+}
+.standBranches > div:last-child:after {
+  display: none;
+}
+.standBranches small {
+  margin: 0 0 5px;
+}
+.standModes {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 4px;
+  margin-top: 16px;
+}
+.standModes button {
+  flex: 1;
+  padding: 7px 4px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 7px;
+}
+.standModes button[aria-pressed="true"] {
+  color: white;
+  background: var(--action);
+}
+.standRing {
+  width: min(172px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 24px auto;
+  padding: 16px;
+}
+.standRing div {
+  border-radius: 50%;
+  background: var(--surface);
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.standRing strong {
+  font-size: 30px;
+  color: var(--ink);
+}
+.standLegend {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.standLegend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.standLegend b {
+  margin-left: auto;
+  margin-right: 0;
+}
+.dashboard .standUsage p {
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+@media (max-width: 820px) {
+  .standLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard .projectTools {
+    justify-content: flex-start;
+  }
+  .standMap {
+    padding: 12px;
+  }
+}
+.dashboard .standCreate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 18px;
+  text-align: left;
+  background: var(--soft);
+}
+.standCreate label {
+  flex: 1 1 175px;
+  min-width: 0;
+  font-size: 14px;
+}
+.standCreate input {
+  width: 100%;
+}
+.standTree.linked > .standNode {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 9%, var(--surface));
+}
+.dashboard .standBranches small {
+  font-weight: 650;
+  color: var(--blue);
+}
+.standBranches > div > .standNode {
+  position: relative;
+}
+.standBranches > div > .standNode::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: calc(50% - 5px);
+  height: 10px;
+  width: 10px;
+  background: var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.standBranches > div:before {
+  height: calc(100% - 34px);
+  border-width: 0 0 3px 3px;
+}
+.standStart {
+  padding: 16px 0 0;
+}
+.standStart > details {
+  padding: 0;
+  border: 0;
+}
+.standStart > details > summary {
+  font-size: 16px;
+}
+.standStart .standGrid {
+  margin-bottom: 20px;
+}
+.standStart .standCreate {
+  margin: 12px 0 0;
+}
+.newProject {
+  margin-top: 16px;
+}
+.dashboard .orderFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 18px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.dashboard .orderFields:disabled {
+  opacity: 0.5;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.dashboard .skipResources {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.dashboard .skipResources input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--action);
+}

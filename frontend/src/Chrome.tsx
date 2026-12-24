@@ -7,7 +7,6 @@ import {
   X,
   Sun,
   Moon,
-  Settings,
   User,
   Palette,
   ShieldCheck,
@@ -17,7 +16,6 @@ import {
   CircleHelp,
   Cloud,
   ArrowUpRight,
-  House,
   Send,
   MessageCircle,
 } from "lucide-react";
@@ -32,7 +30,6 @@ const links = [
 ] as const;
 const account = [
   ["profile", t("Профиль", "Profile"), User],
-  ["settings", t("Настройки", "Settings"), Settings],
   ["personal", t("Персонализация", "Appearance"), Palette],
 ] as const;
 const privacy = t("Политика конфиденциальности", "Privacy policy"),
@@ -133,7 +130,7 @@ export function Header({ inside = false }: { inside?: boolean }) {
         <div className="bar wrap">
           <Brand />
           {!inside ? (
-            <nav className={popup === "menu" ? "open" : ""}>
+            <nav id="site-nav" className={popup === "menu" ? "open" : ""}>
               {links.map(([id, text, Icon]) => (
                 <a
                   href={"#" + id}
@@ -149,16 +146,6 @@ export function Header({ inside = false }: { inside?: boolean }) {
             </nav>
           ) : null}
           <div className="tools">
-            {inside && (
-              <a
-                className="back"
-                href="#home"
-                aria-label={t("На главную", "Home")}
-              >
-                <House size={19} />
-                <span>{t("На главную", "Home")}</span>
-              </a>
-            )}
             <button
               title={theme}
               aria-label={theme}
@@ -182,6 +169,8 @@ export function Header({ inside = false }: { inside?: boolean }) {
             {!inside && (
               <button
                 className="hamb"
+                aria-expanded={popup === "menu"}
+                aria-controls="site-nav"
                 aria-label={t("Меню", "Menu")}
                 onClick={() => toggle("menu")}
               >
@@ -244,31 +233,6 @@ export function Header({ inside = false }: { inside?: boolean }) {
         >
           {panel === "profile" ? (
             <Profile prefs={p} change={change} />
-          ) : panel === "settings" ? (
-            <>
-              <label>
-                {t("Облако для новых заявок", "Default cloud")}
-                <select
-                  value={p.provider}
-                  onChange={(e) => change({ provider: e.target.value })}
-                >
-                  {providers.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("Окружение по умолчанию", "Default environment")}
-                <select
-                  value={p.env}
-                  onChange={(e) => change({ env: e.target.value })}
-                >
-                  {["dev", "test", "prod"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-            </>
           ) : (
             <>
               <label>
@@ -381,8 +345,8 @@ function Chat() {
               )
             : /дрейф|расхожд|drift/i.test(q)
               ? t(
-                  "Откройте «Обзор» и раскройте строку analytics-store.",
-                  "Open Overview and expand analytics-store.",
+                  "Откройте «Ресурсы» и раскройте строку analytics-store.",
+                  "Open Resources and expand analytics-store.",
                 )
               : /тем[ау]|theme/i.test(q)
                 ? t(

@@ -11,8 +11,7 @@ export const defaults = {
   status: "",
   emoji: "",
   avatar: "",
-  env: "dev",
-  provider: "Yandex Cloud",
+  confirmOrder: false,
 };
 export type Prefs = typeof defaults;
 export function load(): Prefs {

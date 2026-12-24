@@ -1010,3 +1010,30 @@ html:not([data-theme]) * {
   border-color: currentColor;
   font-weight: 700;
 }
+.dock .tools > button.hamb {
+  padding: 0;
+  align-items: center;
+}
+@media (max-width: 980px) {
+  .dock nav.open {
+    display: grid;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid var(--line);
+  }
+  .dock nav.open a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .dock nav.open a:hover {
+    background: var(--soft);
+  }
+  .dock nav.open svg {
+    display: block;
+    color: var(--blue);
+  }
+}

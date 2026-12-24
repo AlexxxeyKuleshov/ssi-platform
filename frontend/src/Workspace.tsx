@@ -1,3 +1,6 @@
+import { standLabel } from "./projects";
+import type { Project } from "./projects";
+import { useQuote } from "./Finance";
 import { options } from "./options";
 import { useState } from "react";
 import { Boxes, ArrowRight } from "lucide-react";
@@ -17,12 +20,9 @@ const presets = [
   { name: "GitOps", items: [5, 9, 8] },
   { name: "Data", items: [1, 7, 3] },
 ];
-const slug = "[a-z][a-z0-9-]{0,38}[a-z0-9]";
+const slug = "[a-z][a-z0-9\\-]{0,38}[a-z0-9]";
 const child = (i: number) => [6, 8, 9].includes(i);
 
-const unique = (values: string[]) => [...new Set(values)];
-export const environments = (rows: Resource[]) =>
-  unique(["dev", "test", "prod", ...rows.map((r) => r.env)]);
 function templates() {
   try {
     const saved = JSON.parse(
@@ -42,26 +42,42 @@ function templates() {
 export function Order({
   rows,
   index,
+  projectInfo,
+  creating = false,
   submit,
 }: {
   rows: Resource[];
   index: number;
-  submit: (items: Resource[]) => void;
+  projectInfo: Project;
+  creating?: boolean;
+  submit: (items: Resource[], projectName: string) => void;
 }) {
+  const [skip, setSkip] = useState(false);
+  const { fields, quote } = useQuote();
   const bundle = index === -1;
   const [saved, setSaved] = useState(templates),
     [items, setItems] = useState(bundle ? presets[0].items : [index]),
     [error, setError] = useState(""),
     [title, setTitle] = useState(""),
-    [environment, setEnvironment] = useState(() => load().env || "dev"),
-    [selectedProject, chooseProject] = useState(""),
     [parent, setParent] = useState("");
+  const { name: selectedProject, env: environment } = projectInfo;
   const cluster = items.includes(5),
     attached = items.some(child) && !cluster;
-  const candidates = rows.filter((r) => r.workers && ready(r, Date.now()));
+  const candidates = rows.filter(
+    (r) =>
+      r.env === environment &&
+      project(r) === selectedProject &&
+      r.workers &&
+      ready(r, Date.now()),
+  );
   const target = candidates.find((r) => r.id === parent) || candidates[0];
 
   const list = [...presets, ...saved];
+  const [picked, pick] = useState(presets[0].name);
+  const matches = (v: (typeof presets)[number]) =>
+    v.items.length === items.length && v.items.every((i) => items.includes(i));
+  const selected =
+    list.find((v) => v.name === picked && matches(v)) ?? list.find(matches);
   const warn = () =>
     setError(t("Не удалось сохранить данные", "Could not save data"));
   function save() {
@@ -77,6 +93,7 @@ export function Order({
     try {
       localStorage.setItem(scoped("ssi.templates"), JSON.stringify(next));
       setSaved(next);
+      pick(name);
       setTitle("");
       setError("");
     } catch {
@@ -90,13 +107,26 @@ export function Order({
         e.preventDefault();
         const data = new FormData(e.currentTarget),
           get = (k: string) => String(data.get(k) || "").trim();
+        const group = creating ? get("project") : selectedProject;
+        if (!group)
+          return setError(
+            t("Введите название проекта", "Enter a project name"),
+          );
+        if (skip) return submit([], group);
         const created = Date.now(),
-          base = get("name"),
-          group = get("project") || base;
+          base = creating
+            ? (group
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "")
+                .slice(0, 32) || "project") +
+              "-" +
+              created.toString(36)
+            : get("name");
         if (!items.length || (attached && !target))
           return setError(
             t(
-              "Проверьте состав стенда и кластер",
+              "Проверьте состав заказа и кластер",
               "Check services and cluster",
             ),
           );
@@ -108,22 +138,18 @@ export function Order({
             options[i].map(([k]) => [k, get(i + "-" + k)]),
           ),
           project: group,
+          explicitProject: true,
           order: bundle
             ? {
                 id: String(created),
                 name: base,
-                template:
-                  list.find(
-                    (v) =>
-                      v.items.length === items.length &&
-                      v.items.every((x) => items.includes(x)),
-                  )?.name ?? "",
+                template: selected?.name ?? "",
               }
             : undefined,
           id: created + "-" + i,
           service: services[i].name,
           provider: attached ? target.provider : get("provider"),
-          env: attached ? target.env : get("env"),
+          env: environment,
           workers: i === 5 ? Number(get(i + "-workers")) : undefined,
           cluster: child(i) ? (cluster ? nameFor(5) : target.name) : undefined,
           retention: i === 8 ? Number(get(i + "-days")) : undefined,
@@ -146,213 +172,187 @@ export function Order({
           return setError(
             t("Имя занято или зарезервировано", "Name taken or reserved"),
           );
-        submit(next);
+        if (
+          load().confirmOrder &&
+          !window.confirm(
+            t("Отправить заявку в проект", "Submit order to project") +
+              " " +
+              group +
+              "?" +
+              "\n" +
+              next
+                .map((r) => r.name + " · " + r.service + " · " + r.env)
+                .join("\n"),
+          )
+        )
+          return;
+        submit(next, group);
       }}
     >
-      {bundle && (
-        <div className="wide">
-          <div className="resourceActions">
-            {list.map((v) => (
-              <button
-                type="button"
-                key={v.name}
-                onClick={() => {
-                  setItems(v.items);
-                  setError("");
-                }}
-              >
-                <Boxes size={16} />
-                {v.name}
-              </button>
-            ))}
-          </div>
-          <div className="pick">
-            {services.map((s, i) => (
-              <label key={s.tag}>
-                <input
-                  type="checkbox"
-                  checked={items.includes(i)}
-                  onChange={() =>
-                    setItems(
-                      items.includes(i)
-                        ? items.filter((j) => j !== i)
-                        : [...items, i],
-                    )
-                  }
-                />
-                {s.name}
-              </label>
-            ))}
-          </div>
-          <div className="resourceActions">
+      {creating ? (
+        <>
+          <label className="wide">
+            {t("Название проекта", "Project name")}
+            <input name="project" required placeholder="Payments" autoFocus />
+          </label>
+          <label className="wide skipResources">
             <input
-              placeholder={t("Имя нового шаблона", "New template name")}
-              value={title}
-              maxLength={32}
-              onChange={(e) => setTitle(e.target.value)}
+              type="checkbox"
+              checked={skip}
+              onChange={(e) => {
+                setSkip(e.target.checked);
+                setError("");
+              }}
             />
-            <button type="button" onClick={save}>
-              {t("Сохранить состав", "Save selection")}
-            </button>
-          </div>
+            {t("Пропустить добавление ресурсов", "Skip adding resources")}
+          </label>
+        </>
+      ) : (
+        <div className="wide standPath">
+          <a href="#console/stands">{t("Стенды", "Environments")}</a> /{" "}
+          <a href={"#console/stands/" + encodeURIComponent(environment)}>
+            {standLabel(environment)}
+          </a>{" "}
+          / <strong>{selectedProject}</strong>
         </div>
       )}
-      <label>
-        {bundle
-          ? t("Название стенда", "Stack name")
-          : t("Имя ресурса", "Resource name")}
-        <input
-          name="name"
-          required
-          pattern={slug}
-          placeholder={cluster ? "team-k8s" : "orders-dev"}
-          title="2–40: a–z, 0–9, -"
-        />
-      </label>
-      <label>
-        {t("Проект", "Project")}
-        <select
-          value={selectedProject}
-          name={selectedProject === "+" ? undefined : "project"}
-          onChange={(e) => chooseProject(e.target.value)}
-        >
-          <option value="">{t("По названию заказа", "Use order name")}</option>
-          {unique(rows.map(project))
-            .filter((n) => n !== t("Без проекта", "Unassigned"))
-            .map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          <option value="+">{t("+ Новый проект", "+ New project")}</option>
-        </select>
-      </label>
-      {selectedProject === "+" && (
-        <label>
-          {t("Название проекта", "Project name")}
-          <input
-            name="project"
-            required
-            pattern={slug}
-            placeholder="payments"
-          />
-        </label>
-      )}
-      {attached ? (
-        candidates.length ? (
-          <label className="wide">
-            {t("Активный кластер", "Active cluster")}
-            <select
-              onChange={(e) => setParent(e.target.value)}
-              value={target.id}
-            >
-              {candidates.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} · {project(r)} / {r.env} · {r.provider}
-                </option>
+      <fieldset className="wide orderFields" disabled={skip}>
+        {bundle && (
+          <div className="wide">
+            <strong>{t("Шаблоны", "Templates")}</strong>
+            <div className="resourceActions">
+              {list.map((v) => (
+                <button
+                  type="button"
+                  key={v.name}
+                  aria-pressed={selected?.name === v.name}
+                  onClick={() => {
+                    const clear = selected?.name === v.name;
+                    pick(clear ? "" : v.name);
+                    setItems(clear ? [] : v.items);
+                    setError("");
+                  }}
+                >
+                  <Boxes size={16} />
+                  {v.name}
+                </button>
               ))}
-            </select>
-          </label>
-        ) : (
-          <a className="wide" href="#console/order/5">
-            {t(
-              "Сначала создайте кластер и дождитесь готовности",
-              "Create a cluster and wait until it is ready",
-            )}{" "}
-            →
-          </a>
-        )
-      ) : (
-        <>
-          <label>
-            {t("Провайдер", "Provider")}
-            <select
-              name="provider"
-              defaultValue={cluster ? "Local" : load().provider}
-            >
-              {[...providers, "Local"].map((x) => (
-                <option key={x}>{x}</option>
+            </div>
+            <div className="pick">
+              {services.map((s, i) => (
+                <label key={s.tag}>
+                  <input
+                    type="checkbox"
+                    checked={items.includes(i)}
+                    onChange={() =>
+                      setItems(
+                        items.includes(i)
+                          ? items.filter((j) => j !== i)
+                          : [...items, i],
+                      )
+                    }
+                  />
+                  {s.name}
+                </label>
               ))}
-            </select>
-          </label>
-          <label>
-            {t("Окружение", "Environment")}
-            <select
-              name={environment ? "env" : undefined}
-              value={environment}
-              onChange={(e) => setEnvironment(e.target.value)}
-            >
-              {environments(rows).map((x) => (
-                <option key={x} value={x}>
-                  {x}
-                </option>
-              ))}
-              <option value="">
-                {t("+ Создать окружение", "+ Create environment")}
-              </option>
-            </select>
-          </label>
-          {!environment && (
-            <label>
-              {t("Название окружения", "Environment name")}
+            </div>
+            <div className="resourceActions">
               <input
-                name="env"
-                required
-                pattern={slug}
-                placeholder="staging"
-                title={t(
-                  "От 2 до 40 символов, строчные латинские буквы, цифры и дефисы",
-                  "2–40 lowercase Latin letters, digits and hyphens",
-                )}
+                placeholder={t("Имя нового шаблона", "New template name")}
+                value={title}
+                maxLength={32}
+                onChange={(e) => setTitle(e.target.value)}
               />
-            </label>
-          )}
-        </>
-      )}
-      {items.map((i) => (
-        <fieldset className="serviceOptions wide" key={i}>
-          <legend>
-            {services[i].name}{" "}
-            {i === 5 && t("· параметры на узел", "· per node")}
-          </legend>
-          {options[i].map(([key, label, values]) => (
-            <label key={key}>
-              {label}
+              <button type="button" onClick={save}>
+                {t("Сохранить состав", "Save selection")}
+              </button>
+            </div>
+          </div>
+        )}
+        {!creating && (
+          <label>
+            {bundle
+              ? t("Название заказа", "Order name")
+              : t("Имя ресурса", "Resource name")}
+            <input
+              name="name"
+              required
+              pattern={slug}
+              placeholder={cluster ? "team-k8s" : "orders-dev"}
+              title="2–40: a–z, 0–9, -"
+            />
+          </label>
+        )}
+        {!items.length ? null : attached ? (
+          candidates.length ? (
+            <label className="wide">
+              {t("Активный кластер", "Active cluster")}
               <select
-                name={i + "-" + key}
-                defaultValue={key === "workers" ? 2 : undefined}
+                onChange={(e) => setParent(e.target.value)}
+                value={target.id}
               >
-                {values.map((v) => (
-                  <option key={v}>{v}</option>
+                {candidates.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} · {project(r)} / {standLabel(r.env)} · {r.provider}
+                  </option>
                 ))}
               </select>
             </label>
-          ))}
-        </fieldset>
-      ))}
-      {error && <p role="alert">{error}</p>}
-      <button disabled={!items.length || (attached && !target)} className="btn">
-        {t("Создать заявку", "Submit request")} <ArrowRight size={16} />
-      </button>
+          ) : creating ? (
+            <p className="wide">
+              {t(
+                "Добавьте Kubernetes в состав проекта для выбранных сервисов",
+                "Add Kubernetes to host these services",
+              )}
+            </p>
+          ) : (
+            <a
+              className="wide"
+              href={
+                "#console/order/5" +
+                (selectedProject && selectedProject !== "+"
+                  ? "/" + encodeURIComponent(selectedProject)
+                  : "")
+              }
+            >
+              {t(
+                "Сначала создайте кластер и дождитесь готовности",
+                "Create a cluster and wait until it is ready",
+              )}{" "}
+              →
+            </a>
+          )
+        ) : (
+          <>
+            <label>
+              {t("Провайдер", "Provider")}
+              <select
+                name="provider"
+                defaultValue={cluster ? "Local" : providers[0]}
+              >
+                {[...providers, "Local"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        {items.map(fields)}
+        {items.length > 0 && !skip && quote(items)}
+      </fieldset>
+      <div className="wide checkout">
+        {error && <p role="alert">{error}</p>}
+        <button
+          disabled={!skip && (!items.length || (attached && !target))}
+          className="btn"
+        >
+          {creating
+            ? t("Добавить проект", "Add project")
+            : t("Создать заявку", "Submit request")}{" "}
+          <ArrowRight size={16} />
+        </button>
+      </div>
     </form>
-  );
-}
-export function Quota({ rows }: { rows: Resource[] }) {
-  const totals = rows.filter((r) => r.service !== "Namespace");
-  return (
-    <div className="quotas">
-      {(["cpu", "ram", "disk"] as const).map((k, i) => {
-        const used = totals.reduce(
-            (sum, r) => sum + r[k] * ((r.workers || 0) + 1),
-            0,
-          ),
-          limit = [64, 128, 2048][i];
-        return (
-          <label key={k}>
-            {["vCPU", "RAM · GiB", "SSD · GiB"][i]} · {used} / {limit}
-            <progress max={limit} value={used} />
-          </label>
-        );
-      })}
-    </div>
   );
 }
 function manifest(r: Resource) {
@@ -408,12 +408,16 @@ export function Manage({
       ].slice(0, 20),
     });
   const stores = rows.filter(
-    (x) => x.service === "MinIO" && ready(x, Date.now()),
+    (x) =>
+      x.project === r.project &&
+      x.env === r.env &&
+      x.service === "MinIO" &&
+      ready(x, Date.now()),
   );
   return (
     <div className="manage">
       <p>
-        {project(r)} / {r.env} {r.cluster && " · " + r.cluster}{" "}
+        {project(r)} / {standLabel(r.env)} {r.cluster && " · " + r.cluster}{" "}
         {r.workers && " · 1 control plane + " + r.workers + " workers"}{" "}
         {r.retention &&
           " · " + r.retention + t(" дн. метрик", " days of metrics")}
@@ -508,7 +512,7 @@ export function Manage({
               </select>
             </label>
           ) : (
-            <a href="#console/order/2">
+            <a href={"#console/order/2/" + encodeURIComponent(r.project)}>
               {t("Заказать MinIO для бэкапов", "Order MinIO for backups")}
             </a>
           )}

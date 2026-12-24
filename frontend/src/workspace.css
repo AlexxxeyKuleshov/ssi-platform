@@ -6,8 +6,7 @@
 .wide {
   grid-column: 1/-1;
 }
-.pick,
-.quotas {
+.pick {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 14px;
@@ -48,14 +47,6 @@
 .dashboard button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.quotas {
-  font-size: 13px;
-}
-.quotas progress {
-  width: 100%;
-  accent-color: var(--blue);
-  height: 9px;
 }
 .manage small {
   display: block;
@@ -128,7 +119,7 @@
 .dock .tools svg {
   flex-shrink: 0;
 }
-.dock .tools > button {
+.dock .tools > button:not(.hamb) {
   padding: 0;
   display: grid;
   place-items: center;
@@ -303,4 +294,374 @@
   padding: 10px;
   color: var(--blue);
   cursor: pointer;
+}
+.order .resourceActions button[aria-pressed="true"] {
+  background: var(--action);
+  color: white;
+  border-color: var(--action);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--blue) 22%, transparent);
+}
+.order .pick label {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.order .pick input {
+  flex-shrink: 0;
+}
+.projectTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 26px 0 14px;
+}
+.dashboard .projectTools h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.projectBar .folderHead small {
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+}
+.projectTools .projectSort {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: min(184px, 100%);
+}
+.projectTools .projectSort :is(button, summary) {
+  font-size: 14px;
+  font-weight: 500;
+}
+.projectSort {
+  position: relative;
+  color: var(--ink);
+}
+.projectSort summary,
+.projectSort button,
+.projectBar a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.projectSort summary {
+  list-style: none;
+  padding: 0 15px;
+  min-height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.projectSort summary::-webkit-details-marker {
+  display: none;
+}
+.projectSort[open] summary {
+  border-color: var(--blue);
+}
+.projectSort[open] > summary svg {
+  transform: rotate(180deg);
+}
+.projectSort > div {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 100%;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 10px 32px #0002;
+  max-height: 240px;
+  overflow: auto;
+}
+.projectSort button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 9px;
+}
+.projectSort button:hover {
+  background: var(--soft);
+}
+.projectSort button[aria-pressed="true"],
+.projectBar a {
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  color: var(--blue);
+}
+.projectBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 8%, var(--surface)),
+    var(--surface)
+  );
+  border-bottom: 1px solid var(--line);
+}
+.projectBar .folderHead {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+.projectBar .folderHead:hover {
+  color: var(--blue);
+}
+.projectBar a {
+  flex: none;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.projectBar a:hover {
+  background: var(--action);
+  color: white;
+}
+.batch summary {
+  cursor: pointer;
+  padding: 14px 20px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  color: var(--blue);
+}
+@media (max-width: 560px) {
+  .projectSort {
+    width: 100%;
+  }
+  .projectBar {
+    padding-right: 7px;
+  }
+  .projectBar .folderHead {
+    padding: 12px 6px;
+    gap: 5px;
+  }
+  .projectBar a {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+.costCard {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--blue) 9%, var(--surface)),
+    var(--surface)
+  );
+  min-width: 0;
+}
+.costLine,
+.costLine span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.costLine {
+  justify-content: space-between;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.costLine strong {
+  color: var(--blue);
+  font-size: clamp(21px, 3vw, 28px);
+  letter-spacing: -0.03em;
+}
+.costCard small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.costCard details,
+.order details.wide {
+  border: 0;
+  padding: 0;
+}
+.costCard summary,
+.order details.wide summary {
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--blue);
+}
+.costCard details .costLine {
+  padding-top: 12px;
+}
+.dashboard aside {
+  flex-wrap: wrap;
+}
+.dashboard div.order {
+  display: grid;
+  gap: 20px;
+}
+.dashboard .costCard small {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  font-size: 13px;
+}
+.resourceTabs,
+.resourceTabs a,
+.calculatorPanel > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resourceTabs {
+  margin: 22px 0 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.resourceTabs a {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  border-bottom: 2px solid transparent;
+}
+.resourceTabs a[aria-current],
+.resourceTabs a:hover {
+  color: var(--blue);
+  border-color: currentColor;
+}
+.financeList details,
+.calculatorPanel {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  background: var(--surface);
+}
+.financeList summary,
+.calculatorPanel > summary {
+  padding: 16px;
+  cursor: pointer;
+  font-size: 15px;
+  list-style: none;
+  border-radius: 14px;
+}
+.financeList summary {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 16px;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.financeList summary:hover,
+.calculatorPanel > summary:hover,
+.financeList details[open] summary {
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+}
+.financeList summary b,
+.financeList svg,
+.calculatorPanel > summary {
+  color: var(--blue);
+}
+.financeList summary svg:first-child,
+.calculatorPanel > summary svg:first-child {
+  transform: none;
+}
+.financeList .costLine,
+.quoteItem {
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+}
+.financeList small,
+.quoteItem small,
+.financeHint {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  margin-top: 4px;
+}
+.financeHint {
+  margin: 12px 0 22px;
+}
+.calculatorPanel > summary svg:last-child {
+  margin-left: auto;
+}
+.calculatorPanel .order {
+  padding: 16px;
+}
+.quoteItem {
+  padding: 12px 0 0;
+}
+.quoteItem > div,
+.financeList .costLine > div {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.quoteTotal {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.checkout .costCard {
+  margin: 0 0 14px;
+}
+.checkout > .btn {
+  width: 100%;
+  justify-content: center;
+}
+@supports (appearance: base-select) {
+  .dashboard select,
+  .dashboard select::picker(select) {
+    appearance: base-select;
+  }
+  .dashboard select {
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .dashboard select::picker-icon {
+    color: var(--blue);
+  }
+  .dashboard select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+  .dashboard select::picker(select) {
+    margin-block: 5px;
+    padding: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 12px 32px #0003;
+    max-height: min(300px, 45vh);
+    overflow: auto;
+    font: inherit;
+    font-size: 14px;
+  }
+  .dashboard option {
+    padding: 10px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dashboard option:hover,
+  .dashboard option:focus-visible {
+    background: var(--soft);
+  }
+  .dashboard option:checked {
+    background: color-mix(in srgb, var(--blue) 13%, transparent);
+    color: var(--blue);
+  }
+  .dashboard option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
 }

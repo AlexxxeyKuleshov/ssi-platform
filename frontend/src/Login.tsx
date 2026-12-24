@@ -72,7 +72,7 @@ export function Login() {
               onClick={() => submit(false, "")}
             >
               {t(
-                "Войти без 2FA · Тестовый стенд",
+                "Войти без 2FA · Тестовый доступ",
                 "Sign in without 2FA · Sandbox",
               )}
             </button>

@@ -1,3 +1,4 @@
+import { splitProjects } from "./projects";
 import { identity, scoped } from "./auth";
 import { t } from "./preferences";
 import {
@@ -97,10 +98,12 @@ type Resource = {
   disk: number;
   env: string;
   created: number;
+  updatedAt?: number;
   startsAt?: number;
   drift: boolean;
   settings?: Record<string, string>;
-  project?: string;
+  project: string;
+  explicitProject?: boolean;
   order?: { id: string; name: string; template: string };
   cluster?: string;
   workers?: number;
@@ -115,6 +118,7 @@ function seedRows(): Resource[] {
   return (identity?.seed?.names || []).map((name, i) => ({
     id: identity?.seed?.id === "developer" ? "demo-" + i : "seed-" + i,
     name,
+    project: "my-project",
     service: services[i].name,
     provider: i % 2 ? "Cloud.ru" : "Yandex Cloud",
     cpu: [4, 8, 2, 4][i],
@@ -141,9 +145,17 @@ function readRows(): Resource[] {
           services.some((s) => s.name === r.service),
       )
     )
-      return restoreOrders(data);
+      return splitProjects(
+        restoreOrders(data).map((r) => ({
+          ...r,
+          project:
+            r.project?.trim() && (r.explicitProject || r.project !== "default")
+              ? r.project.trim()
+              : r.order?.name || "my-project",
+        })),
+      );
   } catch {}
-  return seedRows();
+  return splitProjects(seedRows());
 }
 
 export { services, key, readRows };
@@ -225,16 +237,11 @@ function restoreOrders(rows: Resource[]) {
   }
   return rows;
 }
-export const projectName = (r: Resource) =>
-  !r.project || r.project === "default"
-    ? r.order?.name || t("Без проекта", "Unassigned")
-    : r.project;
-export const folderId = (r: Resource) =>
-  r.order?.id ?? "single:" + projectName(r);
-export function folders(rows: Resource[]) {
+export const projectName = (r: Resource) => r.project;
+export function folders(rows: Resource[], byOrder = false) {
   const groups = new Map<string, Resource[]>();
   for (const r of rows) {
-    const id = folderId(r);
+    const id = byOrder ? (r.order?.id ?? "") : r.project;
     const group = groups.get(id) ?? [];
     group.push(r);
     groups.set(id, group);

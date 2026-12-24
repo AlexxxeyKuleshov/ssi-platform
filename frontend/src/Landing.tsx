@@ -38,8 +38,8 @@ const steps = [
   [
     t("Настройте ресурсы", "Configure resources"),
     t(
-      "Укажите облако и окружение. Выберите количество ядер, объём памяти и размер диска.",
-      "Select your cloud, environment, CPU cores, memory and disk size.",
+      "Выберите провайдера и полигон, затем настройте параметры сервиса.",
+      "Choose a provider and sandbox, then configure the service.",
     ),
   ],
   [
@@ -111,8 +111,8 @@ export function Landing() {
                   Cloud,
                   t("Разные облака", "Multiple clouds"),
                   t(
-                    "Управляйте ресурсами нескольких провайдеров и фильтруйте их по окружению.",
-                    "Manage resources across providers and filter them by environment.",
+                    "Управляйте ресурсами нескольких провайдеров и фильтруйте их по полигону.",
+                    "Manage resources across providers and filter them by sandbox.",
                   ),
                 ],
                 [
@@ -232,8 +232,8 @@ export function Landing() {
             [
               t("Как посмотреть расхождения?", "How can I inspect drift?"),
               t(
-                "В консоли выберите «Обзор» и раскройте analytics-store. В карточке показано, как фактическое число ядер отличается от заказанного.",
-                "Open Overview and expand analytics-store to compare actual and requested CPU counts.",
+                "В консоли выберите «Ресурсы» и раскройте analytics-store. В карточке показано, как фактическое число ядер отличается от заказанного.",
+                "Open Resources and expand analytics-store to compare actual and requested CPU counts.",
               ),
             ],
           ].map(([q, a]) => (
