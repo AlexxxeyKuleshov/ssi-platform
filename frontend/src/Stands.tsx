@@ -205,9 +205,7 @@ export function Stands({
   projects: Project[];
   create: (project: Project, items: Resource[]) => boolean;
 }) {
-  const browse = route[0] === "stands";
-  const target = route[0] === "stacks" ? "stacks" : "catalog";
-  const base = browse ? "#console/stands" : "#console/" + target + "/+";
+  const base = "#console/stands";
   const [custom, setCustom] = useState(() => {
     try {
       return readStands();
@@ -219,17 +217,14 @@ export function Stands({
   const envs = Array.from(
     new Set([...defaults.keys(), ...custom, ...projects.map((p) => p.env)]),
   );
-  const code = route[browse ? 1 : 2];
+  const code = route[1];
   const env = envs.find((e) => encodeURIComponent(e) === code);
   const list = projects.filter((p) => p.env === env);
-  const project = browse
-    ? list.find((p) => encodeURIComponent(p.name) === route[2])
-    : undefined;
+  const project = list.find((p) => encodeURIComponent(p.name) === route[2]);
   const path = base + "/" + encodeURIComponent(env || "");
   const label = env && (defaults.get(env) || env);
-  const href = (name: string) =>
-    (browse ? path : "#console/" + target) + "/" + encodeURIComponent(name);
-  if (env && route.slice(browse ? 2 : 3).join("/") === "+/new")
+  const href = (name: string) => path + "/" + encodeURIComponent(name);
+  if (env && route.slice(2).join("/") === "+/new")
     return (
       <>
         <div className="standPath">
@@ -255,21 +250,12 @@ export function Stands({
   if (!env)
     return (
       <div className="standStart">
-        <h2>
-          {browse
-            ? t("Стенды", "Environments")
-            : t("Выберите стенд", "Select environment")}
-        </h2>
+        <h2>{t("Стенды", "Environments")}</h2>
         <p>
-          {browse
-            ? t(
-                "Выберите стенд, чтобы посмотреть проекты",
-                "Select an environment to explore projects",
-              )
-            : t("Стенд → Проект → ", "Environment → Project → ") +
-              (target === "stacks"
-                ? t("Конструктор", "Builder")
-                : t("Каталог сервисов", "Service catalog"))}
+          {t(
+            "Выберите стенд, чтобы посмотреть проекты",
+            "Select an environment to explore projects",
+          )}
         </p>
         <div className="standGrid">
           {envs.map((e, i) => {

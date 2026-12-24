@@ -173,8 +173,7 @@ export function Console({ route }: { route: string[] }) {
         </aside>
         <section>
           {error && <p role="alert">{error}</p>}
-          {page === "stands" ||
-          (!active && ["catalog", "stacks", "order"].includes(page)) ? (
+          {page === "stands" ? (
             <Stands
               key={route.join("/")}
               rows={rows}
@@ -195,19 +194,27 @@ export function Console({ route }: { route: string[] }) {
               </h2>
               <Order
                 key={page + route[1] + suffix}
-                projectInfo={active!}
+                projectInfo={active}
+                projects={projects}
                 rows={rows}
                 index={page === "stacks" ? -1 : Number(route[1])}
-                submit={(items) => {
+                submit={(items, name) => {
+                  const current = projects.find((p) => p.name === name);
                   if (
-                    active &&
-                    items.every(
-                      (r) => r.env === active.env && r.project === active.name,
-                    ) &&
-                    persist([...items, ...rows])
-                  ) {
+                    !items.length ||
+                    items.some(
+                      (r) =>
+                        r.project !== name ||
+                        r.env !== (current?.env ?? items[0].env),
+                    )
+                  )
+                    return;
+                  if (
+                    current
+                      ? persist([...items, ...rows])
+                      : createProject({ name, env: items[0].env }, items)
+                  )
                     reveal(items[0]);
-                  }
                 }}
               />
             </>

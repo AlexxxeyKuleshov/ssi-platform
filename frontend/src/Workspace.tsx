@@ -1,4 +1,4 @@
-import { standLabel } from "./projects";
+import { defaults, readStands, standLabel } from "./projects";
 import type { Project } from "./projects";
 import { useQuote } from "./Finance";
 import { options } from "./options";
@@ -43,12 +43,14 @@ export function Order({
   rows,
   index,
   projectInfo,
+  projects = [],
   creating = false,
   submit,
 }: {
   rows: Resource[];
   index: number;
-  projectInfo: Project;
+  projectInfo?: Project;
+  projects?: Project[];
   creating?: boolean;
   submit: (items: Resource[], projectName: string) => void;
 }) {
@@ -56,11 +58,33 @@ export function Order({
   const { fields, quote } = useQuote();
   const bundle = index === -1;
   const [saved, setSaved] = useState(templates),
-    [items, setItems] = useState(bundle ? presets[0].items : [index]),
+    [items, setItems] = useState(bundle ? [] : [index]),
     [error, setError] = useState(""),
     [title, setTitle] = useState(""),
     [parent, setParent] = useState("");
-  const { name: selectedProject, env: environment } = projectInfo;
+  const [choice, choose] = useState(
+    projectInfo
+      ? encodeURIComponent(projectInfo.name)
+      : projects.length
+        ? ""
+        : "+",
+  );
+  const [env, setEnv] = useState("dev");
+  const [stands] = useState(() => {
+    let saved: string[] = [];
+    try {
+      saved = readStands();
+    } catch {}
+    return [
+      ...new Set([...defaults.keys(), ...saved, ...projects.map((p) => p.env)]),
+    ];
+  });
+  const newProject = !creating && choice === "+";
+  const current = creating
+    ? projectInfo
+    : projects.find((p) => encodeURIComponent(p.name) === choice);
+  const selectedProject = current?.name ?? "";
+  const environment = current?.env ?? env;
   const cluster = items.includes(5),
     attached = items.some(child) && !cluster;
   const candidates = rows.filter(
@@ -73,11 +97,8 @@ export function Order({
   const target = candidates.find((r) => r.id === parent) || candidates[0];
 
   const list = [...presets, ...saved];
-  const [picked, pick] = useState(presets[0].name);
-  const matches = (v: (typeof presets)[number]) =>
-    v.items.length === items.length && v.items.every((i) => items.includes(i));
-  const selected =
-    list.find((v) => v.name === picked && matches(v)) ?? list.find(matches);
+  const [picked, pick] = useState("");
+  const selected = list.find((v) => v.name === picked);
   const warn = () =>
     setError(t("Не удалось сохранить данные", "Could not save data"));
   function save() {
@@ -107,7 +128,9 @@ export function Order({
         e.preventDefault();
         const data = new FormData(e.currentTarget),
           get = (k: string) => String(data.get(k) || "").trim();
-        const group = creating ? get("project") : selectedProject;
+        const group = creating || newProject ? get("project") : selectedProject;
+        if (newProject && projects.some((p) => p.name === group))
+          return setError(t("Имя проекта занято", "Project name taken"));
         if (!group)
           return setError(
             t("Введите название проекта", "Enter a project name"),
@@ -208,13 +231,48 @@ export function Order({
           </label>
         </>
       ) : (
-        <div className="wide standPath">
-          <a href="#console/stands">{t("Стенды", "Environments")}</a> /{" "}
-          <a href={"#console/stands/" + encodeURIComponent(environment)}>
-            {standLabel(environment)}
-          </a>{" "}
-          / <strong>{selectedProject}</strong>
-        </div>
+        <>
+          <label className="wide">
+            {t("Проект", "Project")}
+            <select
+              required
+              value={choice}
+              onChange={(e) => {
+                choose(e.target.value);
+                setParent("");
+                setError("");
+              }}
+            >
+              <option value="" disabled>
+                {t("Выберите проект", "Select project")}
+              </option>
+              {projects.map((p) => (
+                <option key={p.name} value={encodeURIComponent(p.name)}>
+                  {p.name} · {standLabel(p.env)}
+                </option>
+              ))}
+              <option value="+">{t("+ Новый проект", "+ New project")}</option>
+            </select>
+          </label>
+          {newProject && (
+            <>
+              <label>
+                {t("Название проекта", "Project name")}
+                <input name="project" required placeholder="Payments" />
+              </label>
+              <label>
+                {t("Стенд", "Environment")}
+                <select value={env} onChange={(e) => setEnv(e.target.value)}>
+                  {stands.map((s) => (
+                    <option key={s} value={s}>
+                      {standLabel(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </>
       )}
       <fieldset className="wide orderFields" disabled={skip}>
         {bundle && (
@@ -244,13 +302,14 @@ export function Order({
                   <input
                     type="checkbox"
                     checked={items.includes(i)}
-                    onChange={() =>
+                    onChange={() => {
+                      pick("");
                       setItems(
                         items.includes(i)
                           ? items.filter((j) => j !== i)
                           : [...items, i],
-                      )
-                    }
+                      );
+                    }}
                   />
                   {s.name}
                 </label>
@@ -298,7 +357,8 @@ export function Order({
                 ))}
               </select>
             </label>
-          ) : creating ? (
+          ) : !creating && !choice ? null : creating ||
+            (newProject && bundle) ? (
             <p className="wide">
               {t(
                 "Добавьте Kubernetes в состав проекта для выбранных сервисов",
